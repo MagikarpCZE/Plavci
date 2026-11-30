@@ -1,9 +1,27 @@
 #include <Arduino.h>
 
-#define LORA_RX_PIN D7
-#define LORA_TX_PIN D6
+#define LORA_RX_PIN D7  // zluta
+#define LORA_TX_PIN D6  // bila
 
-const int ledPin = 2;   // Pin D10 na XIAO ESP32-C6
+#define MOTOR_1_PIN D0
+#define MOTOR_2_PIN D1
+#define MOTOR_3_PIN D2
+#define MOTOR_4_PIN D3
+#define MOTOR_5_PIN D4
+#define MOTOR_6_PIN D5
+#define MOTOR_7_PIN D8
+#define MOTOR_8_PIN D9
+
+const uint8_t motorPins[] = {
+  MOTOR_1_PIN, MOTOR_2_PIN, MOTOR_3_PIN, MOTOR_4_PIN,
+  MOTOR_5_PIN, MOTOR_6_PIN, MOTOR_7_PIN, MOTOR_8_PIN
+};
+const size_t MOTOR_COUNT = sizeof(motorPins) / sizeof(motorPins[0]);
+
+const unsigned long MOTOR_ON_MS = 2000;   // delka vibrace
+const unsigned long MOTOR_OFF_MS = 1000;  // pauza mezi motory
+
+const int ledPin = D10;
 const int freq = 30000;
 const int res = 10;     // 10-bit rozliseni (0-1023)
 
@@ -13,9 +31,14 @@ void initLoRa();
 void startListening();
 void handleLoRaData();
 void setLed(bool on);
+void initMotors();
+void setMotor(size_t index, bool on);
+void runMotorTest();
 
 void setup() {
   Serial.begin(115200);
+
+  initMotors();
 
   if (ledcAttach(ledPin, freq, res)) {
     Serial.println("PWM pro LED/MOSFET pripraveno");
@@ -28,6 +51,41 @@ void setup() {
 
 void loop() {
   handleLoRaData();
+  runMotorTest();
+}
+
+void initMotors() {
+  for (size_t i = 0; i < MOTOR_COUNT; i++) {
+    pinMode(motorPins[i], OUTPUT);
+    digitalWrite(motorPins[i], LOW);
+  }
+}
+
+void setMotor(size_t index, bool on) {
+  digitalWrite(motorPins[index], on ? HIGH : LOW);
+  Serial.print("Motor ");
+  Serial.print(index + 1);
+  Serial.println(on ? " ON" : " OFF");
+}
+
+// Neblokujici test: motory 1..8 postupne, kazdy 2 s vibrace, 1 s pauza, dokola
+void runMotorTest() {
+  static size_t current = 0;
+  static bool running = false;
+  static unsigned long lastChange = 0;
+
+  unsigned long now = millis();
+
+  if (!running && now - lastChange >= MOTOR_OFF_MS) {
+    setMotor(current, true);
+    running = true;
+    lastChange = now;
+  } else if (running && now - lastChange >= MOTOR_ON_MS) {
+    setMotor(current, false);
+    running = false;
+    lastChange = now;
+    current = (current + 1) % MOTOR_COUNT;
+  }
 }
 
 void initLoRa() {
