@@ -31,7 +31,7 @@ class TransmissionSettings(QDialog):
 		"""Return local settings to main window."""
 		return {
 			'continuosly_data_transmission': self.ui.send_data_continuosly.isChecked() == 1,
-			'baud_rate': (self.ui.baud_rate.text()),
+			'baud_rate': int(self.ui.baud_rate.text()) if self.ui.baud_rate.text().strip() else 9600,
 			'port': f'COM{self.ui.cmb_port.currentIndex() + 1}'
 		}
 
@@ -58,9 +58,8 @@ class TransmissionSettings(QDialog):
 	def set_settings(self, settings: dict) -> None:
 		"""Set actual settings of program."""
 		self.ui.send_data_continuosly.setChecked(settings['continuosly_data_transmission'])
-		if self.ui.send_data_continuosly.isChecked():
-			rate = settings['baud_rate']
-			self.ui.baud_rate.setText(rate)
+		rate = settings['baud_rate']
+		self.ui.baud_rate.setText(str(rate) if rate is not None else "")
 
 		port = int(settings['port'].replace('COM', ''))-1
 		self.ui.cmb_port.setCurrentIndex(port)

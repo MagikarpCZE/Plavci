@@ -29,11 +29,11 @@ class MainWindow(QMainWindow):
 		self.motor_list = []
 		self.transmission_settings = {
 			'continuosly_data_transmission': False,
-			'baud_rate': 1,
+			'baud_rate': 9600,
 			'port': 'COM1'
 		}
 
-		self.DataSender = DataSender.DataSender('0', 10, self)
+		self.DataSender = DataSender.DataSender('COM1', 9600, self)
 		self.DataSender.log_message.connect(self.log)
 
 	def initialize_ui(self) -> None:
@@ -52,6 +52,7 @@ class MainWindow(QMainWindow):
 		layout = self.ui.motors_container.widget().layout()
 		layout.addWidget(motor)
 		self.motor_list.append(motor)
+		self.DataSender.change_settings(self.transmission_settings['port'], int(self.transmission_settings['baud_rate']), self.motor_list)
 
 		self.log(f"[SYSTEM] Motor {len(self.motor_list)} was added.")
 
@@ -61,6 +62,7 @@ class MainWindow(QMainWindow):
 			motor = self.motor_list.pop(-1)
 			self.ui.motors_container.widget().layout().removeWidget(motor)
 			motor.deleteLater()
+			self.DataSender.change_settings(self.transmission_settings['port'], int(self.transmission_settings['baud_rate']), self.motor_list)
 
 			self.log(f"[SYSTEM] Motor {len(self.motor_list)+1} was deleted.")
 
@@ -80,22 +82,16 @@ class MainWindow(QMainWindow):
 	def send_data_button_clicked(self) -> None:
 		"""Handle click on send data button."""
 		if len(self.motor_list) > 0:
-			# self.serial_communication()
-
-			string_to_send = ''
-
-			for motor in self.motor_list:
-				string_to_send = f'{string_to_send}{motor.get_motor_settings()};\n' 
-
-			self.log(f"[SYSTEM] Data just sended on port {self.transmission_settings['port']}")
-			self.log(f"Sended data string: {string_to_send}\n")
+			self.DataSender.change_settings(self.transmission_settings['port'], int(self.transmission_settings['baud_rate']), self.motor_list)
+			self.DataSender.start_sending(once=True)
 
 		else:
 			self.log("[SYSTEM] Data was not sended, motor list is empty.")
 
 	def send_data_continuosly(self) -> None:
-		self.DataSender.change_settings(self.transmission_settings['port'], int(self.transmission_settings['baud_rate']))
-		self.DataSender.start_sending()
+		if len(self.motor_list) > 0:
+			self.DataSender.change_settings(self.transmission_settings['port'], int(self.transmission_settings['baud_rate']), self.motor_list)
+			self.DataSender.start_sending()
 
 	def stop_sending_data(self) -> None:
 		self.DataSender.stop_sending()

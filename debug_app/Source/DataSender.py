@@ -22,14 +22,15 @@ class DataSender(QObject):
 		self.connected = False
 		self.mcu = None
 
-		self._lock = threading.Lock()
 		self._running = False
+		self.motors_data = {}
 
-	def change_settings(self, port: str, baud_rate: float) -> None:
+	def change_settings(self, port: str, baud_rate: float, motors_data: dict) -> None:
 		self.port = port
 		self.baud_rate = baud_rate
+		self.motors_data = motors_data
 
-	def start_sending(self) -> None:
+	def start_sending(self, once: bool=False) -> None:
 		if self.timer is not None and self.timer.is_alive():
 			self.log_message.emit("[ERROR] DataSender already running.")
 			return
@@ -45,32 +46,45 @@ class DataSender(QObject):
 			return
 
 		self._running = True
-		self.timer = threading.Thread(target=self.send_data, daemon=True)
+		self.timer = threading.Thread(target=self.send_data, args=(once,), daemon=True)
 		self.timer.start()
 
-	def send_data(self) -> None:
-		self.log_message.emit(f"[DataSender] Start: port={self.port}, rate={self.rate}s")
+	def send_data(self, once: bool=False) -> None:
+		self.log_message.emit(f"[SYSTEM] Start: port={self.port}, rate={self.rate}s")
+		time.sleep(2)
 		while not self._stop_event.is_set():
 			self.send_once()
 
-			if self._stop_event.wait(self.rate):
+			if once or self._stop_event.wait(self.rate):
 				break
 
-		self.log_message.emit(f"[DataSender] Stopped: port={self.port}")
+		self.log_message.emit(f"[SYSTEM] Stopped: port={self.port}")
 
 	def send_once(self) -> None:
 		try:
 			if self.mcu is None or not self.mcu.is_open:
 				raise serial.SerialException("port not open")
-			self.log_message.emit(f"[SEND] port={self.port} data=SAMPLE DATA at {time.strftime('%H:%M:%S')}")
+
+			msg = ''
+
+			for motor in self.motors_data:
+				data = motor.get_motor_settings()
+				msg += (f"{data['intensity']};{data['port']}\n")
+
+			self.mcu.write(msg.encode("utf-8"))
+			self.log_message.emit(f"[SEND] port={self.port}\ndata={msg.strip()}")
+
 		except Exception as e:
 			self.log_message.emit(f"[ERROR] send_once: {e}")
+			self.stop_sending()
 
 	def stop_sending(self) -> None:
 		self._stop_event.set()
-		if self.timer is not None:
+
+		if self.timer is not None and self.timer is not threading.current_thread():
 			self.timer.join(timeout=2.0)
 			self.timer = None
+
 		self._running = False
 		self._close_port()
 
@@ -78,10 +92,13 @@ class DataSender(QObject):
 		if self.mcu is not None:
 			try:
 				self.mcu.close()
+
 			except Exception as e:
-				self.log_message.emit(f"[WARN] close port: {e}")
+				self.log_message.emit(f"[SYSTEM] close port: {e}")
+
 			finally:
 				self.mcu = None
+
 		self.connected = False
 
 	def connect_to_mcu(self) -> None:
@@ -89,7 +106,7 @@ class DataSender(QObject):
 		try:
 			self.mcu = serial.Serial(port=self.port, baudrate=self.baud_rate, timeout=1)
 			self.connected = True
-			self.log_message.emit(f"[OK] Connected: {self.port} @ {self.baud_rate}")
+			self.log_message.emit(f"[SYSTEM] Connected: {self.port} @ {self.baud_rate}")
 
 		except Exception as e:
 			self.connected = False
