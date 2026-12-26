@@ -29,7 +29,7 @@ class MainWindow(QMainWindow):
 		self.motor_list = []
 		self.transmission_settings = {
 			'continuosly_data_transmission': False,
-			'transmission_rate': 1,
+			'baud_rate': 1,
 			'port': 'COM1'
 		}
 
@@ -80,12 +80,12 @@ class MainWindow(QMainWindow):
 	def send_data_button_clicked(self) -> None:
 		"""Handle click on send data button."""
 		if len(self.motor_list) > 0:
-			self.serial_communication()
+			# self.serial_communication()
 
 			string_to_send = ''
 
 			for motor in self.motor_list:
-				string_to_send = f'{string_to_send}{motor.get_intensity()};' 
+				string_to_send = f'{string_to_send}{motor.get_motor_settings()};\n' 
 
 			self.log(f"[SYSTEM] Data just sended on port {self.transmission_settings['port']}")
 			self.log(f"Sended data string: {string_to_send}\n")
@@ -94,7 +94,7 @@ class MainWindow(QMainWindow):
 			self.log("[SYSTEM] Data was not sended, motor list is empty.")
 
 	def send_data_continuosly(self) -> None:
-		self.DataSender.change_settings(self.transmission_settings['port'], int(self.transmission_settings['transmission_rate']))
+		self.DataSender.change_settings(self.transmission_settings['port'], int(self.transmission_settings['baud_rate']))
 		self.DataSender.start_sending()
 
 	def stop_sending_data(self) -> None:

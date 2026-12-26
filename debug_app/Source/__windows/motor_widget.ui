@@ -6,25 +6,15 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>115</width>
-    <height>107</height>
+    <width>135</width>
+    <height>100</height>
    </rect>
   </property>
   <property name="windowTitle">
    <string>Motor Settings</string>
   </property>
-  <layout class="QGridLayout" name="gridLayout" rowstretch="0,0,0" columnstretch="2,1">
-   <item row="2" column="0">
-    <widget class="QSpinBox" name="motor_spinbox">
-     <property name="suffix">
-      <string>%</string>
-     </property>
-     <property name="maximum">
-      <number>100</number>
-     </property>
-    </widget>
-   </item>
-   <item row="2" column="1">
+  <layout class="QGridLayout" name="gridLayout" rowstretch="100,1,1,0" columnstretch="15,3,1">
+   <item row="3" column="2">
     <spacer name="horizontalSpacer">
      <property name="orientation">
       <enum>Qt::Orientation::Horizontal</enum>
@@ -44,7 +34,17 @@
      </property>
     </widget>
    </item>
-   <item row="0" column="0">
+   <item row="3" column="0">
+    <widget class="QSpinBox" name="motor_spinbox">
+     <property name="suffix">
+      <string>%</string>
+     </property>
+     <property name="maximum">
+      <number>100</number>
+     </property>
+    </widget>
+   </item>
+   <item row="0" column="0" colspan="3">
     <spacer name="verticalSpacer">
      <property name="orientation">
       <enum>Qt::Orientation::Vertical</enum>
@@ -56,6 +56,16 @@
       </size>
      </property>
     </spacer>
+   </item>
+   <item row="1" column="1">
+    <widget class="QLabel" name="motor_label_port">
+     <property name="text">
+      <string>Port</string>
+     </property>
+    </widget>
+   </item>
+   <item row="3" column="1">
+    <widget class="QLineEdit" name="motor_port"/>
    </item>
   </layout>
  </widget>

@@ -81,10 +81,10 @@ class Ui_Dialog(object):
 
         self.formLayout.setWidget(3, QFormLayout.ItemRole.FieldRole, self.send_data_continuosly)
 
-        self.transmission_rate = QLineEdit(Dialog)
-        self.transmission_rate.setObjectName(u"transmission_rate")
+        self.baud_rate = QLineEdit(Dialog)
+        self.baud_rate.setObjectName(u"baud_rate")
 
-        self.formLayout.setWidget(2, QFormLayout.ItemRole.FieldRole, self.transmission_rate)
+        self.formLayout.setWidget(2, QFormLayout.ItemRole.FieldRole, self.baud_rate)
 
         self.label = QLabel(Dialog)
         self.label.setObjectName(u"label")
@@ -106,6 +106,6 @@ class Ui_Dialog(object):
         self.save_button.setText(QCoreApplication.translate("Dialog", u"Save", None))
         self.cancel_button.setText(QCoreApplication.translate("Dialog", u"Cancel", None))
         self.send_data_continuosly.setText(QCoreApplication.translate("Dialog", u"Send Data Continuosly", None))
-        self.label.setText(QCoreApplication.translate("Dialog", u"Transmission Rate", None))
+        self.label.setText(QCoreApplication.translate("Dialog", u"Baud Rate", None))
     # retranslateUi
 

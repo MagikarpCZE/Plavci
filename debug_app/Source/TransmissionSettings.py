@@ -18,11 +18,11 @@ class TransmissionSettings(QDialog):
 
 	def inicialize_ui(self, settings: dict) -> None:
 		"""Initialize the basic functions and settings of the window."""
-		self.ui.transmission_rate.setEnabled(False)	
+		self.ui.baud_rate.setEnabled(False)	
 
 		self.ui.save_button.clicked.connect(self.save_settings)
 		self.ui.send_data_continuosly.stateChanged.connect(self.send_data_continuosly_state_changed)
-		self.ui.transmission_rate.setValidator(QIntValidator(1, 2147483647, self))
+		self.ui.baud_rate.setValidator(QIntValidator(1, 2147483647, self))
 
 		self.fill_combobox_with_com_ports()
 		self.set_settings(settings)
@@ -31,15 +31,15 @@ class TransmissionSettings(QDialog):
 		"""Return local settings to main window."""
 		return {
 			'continuosly_data_transmission': self.ui.send_data_continuosly.isChecked() == 1,
-			'transmission_rate': 1/float(self.ui.transmission_rate.text()) or 1.0,
+			'baud_rate': (self.ui.baud_rate.text()),
 			'port': f'COM{self.ui.cmb_port.currentIndex() + 1}'
 		}
 
 	def send_data_continuosly_state_changed(self) -> dict:
 		"""Handle continuosly data transmitting checkbox state changing."""
-		self.ui.transmission_rate.setEnabled(False)	
+		self.ui.baud_rate.setEnabled(False)	
 		if self.ui.send_data_continuosly.isChecked():
-			self.ui.transmission_rate.setEnabled(True)
+			self.ui.baud_rate.setEnabled(True)
 
 	def fill_combobox_with_com_ports(self) -> dict:
 		"""Fill combobox with COMx text."""
@@ -49,7 +49,7 @@ class TransmissionSettings(QDialog):
 
 	def save_settings(self) -> None:
 		"""Save local settings."""
-		if self.ui.send_data_continuosly.isChecked() and self.ui.transmission_rate.text() != '' and int(self.ui.transmission_rate.text()) > 0:
+		if self.ui.send_data_continuosly.isChecked() and self.ui.baud_rate.text() != '' and int(self.ui.baud_rate.text()) > 0:
 			self.accept()
 
 		elif not(self.ui.send_data_continuosly.isChecked()):
@@ -59,8 +59,8 @@ class TransmissionSettings(QDialog):
 		"""Set actual settings of program."""
 		self.ui.send_data_continuosly.setChecked(settings['continuosly_data_transmission'])
 		if self.ui.send_data_continuosly.isChecked():
-			rate = str(int(1/settings['transmission_rate']))
-			self.ui.transmission_rate.setText(rate)
+			rate = settings['baud_rate']
+			self.ui.baud_rate.setText(rate)
 
 		port = int(settings['port'].replace('COM', ''))-1
 		self.ui.cmb_port.setCurrentIndex(port)

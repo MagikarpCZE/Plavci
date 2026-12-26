@@ -91,12 +91,12 @@
       </widget>
      </item>
      <item row="2" column="1">
-      <widget class="QLineEdit" name="transmission_rate"/>
+      <widget class="QLineEdit" name="baud_rate"/>
      </item>
      <item row="1" column="1">
       <widget class="QLabel" name="label">
        <property name="text">
-        <string>Transmission Rate</string>
+        <string>Baud Rate</string>
        </property>
       </widget>
      </item>

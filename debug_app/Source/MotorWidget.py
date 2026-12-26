@@ -25,6 +25,9 @@ class MotorWidget(QWidget):
 		self.ui.motor_label.setText(f"Motor {index} intesity")
 		self.app = app
 
-	def get_intensity(self) -> int:
+	def get_motor_settings(self) -> dict[str, str]:
 		"""Return current motor intensity without percents."""
-		return int(self.ui.motor_spinbox.text().replace('%', ''))
+		return {
+			'intensity': (self.ui.motor_spinbox.text().replace('%', '')),
+			'port': self.ui.motor_port.text()
+		}
